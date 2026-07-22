@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卢军霖 — 个人网站</title>
+<!--
+  ============================================================
+  设计推理 (Design Reasoning)
+  ============================================================
+  风格：#4 糖果色凸起立体按钮游戏化 (Friendly Geometric Candy)
+  参考：Duolingo 设计语言
+
+  配色逻辑：
+  - 主绿 #58CC02：行动按钮、进度条填充、强调元素
+  - 鸭子黄 #FFC800：徽章、高亮、装饰图形
+  - 天蓝 #1CB0F6：次级按钮、链接、联系区块背景
+  - 白底 #FFFFFF：全局背景，留出呼吸感
+  - 浅灰 #F7F7F7：区分区块，降低视觉疲劳
+
+  字体选择：
+  - 展示字体：Nunito（Google Fonts），超粗圆体，亲和力强
+  - 字重分配：800（大标题）、700（小标题）、600（强调）、400（正文）
+
+  立体按钮系统：
+  - box-shadow: 0 4px 0 硬底阴影，模拟物理按压感
+  - hover 上浮 2px → 阴影加深至 6px
+  - active 下沉 4px → 阴影消失 — "真的按下去了"
+  - transition 0.1s，响应即时
+
+  反 AI slop 措施：
+  - 无紫色渐变、无 emoji、无 border-left accent 卡片
+  - 无 SVG 手绘人像、无 Inter/Roboto 展示字体
+  - 全程 CSS Grid 布局 + text-wrap: pretty
+  - 所有缺失内容用 <!-- 占位符 --> 诚实标注
+  ============================================================
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* 糖果色板 */
+  --green:       #58CC02;
+  --green-dark:  #46A300;
+  --yellow:      #FFC800;
+  --yellow-dark: #D4A600;
+  --blue:        #1CB0F6;
+  --blue-dark:   #1490D0;
+  --white:       #FFFFFF;
+  --gray-light:  #F7F7F7;
+  --gray-mid:    #E5E5E5;
+  --text:        #3C3C3C;
+  --text-soft:   #777777;
+
+  /* 间距标尺 */
+  --section-gap: 120px;
+  --card-radius: 20px;
+  --btn-radius:  16px;
+
+  /* 立体阴影 */
+  --shadow-green:  0 4px 0 var(--green-dark);
+  --shadow-green-h: 0 6px 0 var(--green-dark);
+  --shadow-blue:   0 4px 0 var(--blue-dark);
+  --shadow-blue-h:  0 6px 0 var(--blue-dark);
+  --shadow-yellow: 0 4px 0 var(--yellow-dark);
+  --shadow-yellow-h:0 6px 0 var(--yellow-dark);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ===== 通用排版 ===== */
+h1, h2, h3, h4 {
+  font-family: 'Nunito', system-ui, sans-serif;
+  font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+p, li {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--blue);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+/* ===== 3D 按钮系统 ===== */
+.btn-3d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 32px;
+  font-family: 'Nunito', system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--white);
+  border: none;
+  border-radius: var(--btn-radius);
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  transform: translateY(0);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-3d--green {
+  background: var(--green);
+  box-shadow: var(--shadow-green);
+}
+.btn-3d--green:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-green-h);
+}
+.btn-3d--green:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.btn-3d--blue {
+  background: var(--blue);
+  box-shadow: var(--shadow-blue);
+}
+.btn-3d--blue:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-blue-h);
+}
+.btn-3d--blue:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.btn-3d--yellow {
+  background: var(--yellow);
+  color: var(--text);
+  box-shadow: var(--shadow-yellow);
+}
+.btn-3d--yellow:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-yellow-h);
+}
+.btn-3d--yellow:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.btn-3d--outline {
+  background: var(--white);
+  color: var(--green);
+  box-shadow: 0 4px 0 var(--gray-mid);
+  border: 3px solid var(--gray-mid);
+}
+.btn-3d--outline:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--gray-mid);
+}
+.btn-3d--outline:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+/* ===== 导航栏 ===== */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 2px solid var(--gray-light);
+  padding: 0 40px;
+}
+
+.nav__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+}
+
+.nav__logo {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: -0.5px;
+}
+
+.nav__logo span {
+  color: var(--green);
+}
+
+.nav__links {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+}
+
+.nav__links a {
+  display: block;
+  padding: 10px 20px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-soft);
+  border-radius: 40px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav__links a:hover {
+  background: var(--gray-light);
+  color: var(--text);
+}
+
+/* ===== 区块通用 ===== */
+.section {
+  padding: var(--section-gap) 40px;
+}
+
+.section__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section__label {
+  display: inline-block;
+  padding: 6px 18px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--white);
+  background: var(--yellow);
+  border-radius: 40px;
+  margin-bottom: 16px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.section__title {
+  font-size: 40px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 24px;
+  letter-spacing: -0.5px;
+}
+
+.section__desc {
+  font-size: 18px;
+  color: var(--text-soft);
+  max-width: 600px;
+  margin-bottom: 48px;
+  text-wrap: pretty;
+}
+
+/* ===== HERO ===== */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88vh;
+  padding: 100px 40px 120px;
+  overflow: hidden;
+  background: var(--white);
+}
+
+/* 装饰几何图形 */
+.hero__deco {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero__deco--yellow {
+  width: 320px;
+  height: 320px;
+  background: var(--yellow);
+  opacity: 0.18;
+  top: -60px;
+  right: -80px;
+}
+
+.hero__deco--green {
+  width: 200px;
+  height: 200px;
+  background: var(--green);
+  opacity: 0.13;
+  bottom: 40px;
+  left: -40px;
+}
+
+.hero__deco--blue {
+  width: 140px;
+  height: 140px;
+  background: var(--blue);
+  opacity: 0.16;
+  top: 50%;
+  left: 8%;
+}
+
+.hero__deco--dot {
+  border-radius: 50%;
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero__deco--dot1 {
+  width: 24px;
+  height: 24px;
+  background: var(--green);
+  opacity: 0.5;
+  top: 28%;
+  right: 20%;
+}
+
+.hero__deco--dot2 {
+  width: 16px;
+  height: 16px;
+  background: var(--yellow);
+  opacity: 0.7;
+  bottom: 30%;
+  right: 12%;
+}
+
+.hero__deco--dot3 {
+  width: 20px;
+  height: 20px;
+  background: var(--blue);
+  opacity: 0.5;
+  top: 60%;
+  left: 14%;
+}
+
+.hero__deco--squircle {
+  position: absolute;
+  border-radius: 32px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero__deco--sq1 {
+  width: 100px;
+  height: 100px;
+  background: var(--green);
+  opacity: 0.1;
+  top: 20%;
+  right: 28%;
+  transform: rotate(15deg);
+}
+
+.hero__content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  max-width: 720px;
+}
+
+.hero__greeting {
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--green);
+  background: rgba(88,204,2,0.1);
+  padding: 8px 20px;
+  border-radius: 40px;
+  margin-bottom: 24px;
+}
+
+.hero__name {
+  font-size: 64px;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: -1px;
+  margin-bottom: 20px;
+  line-height: 1.1;
+}
+
+.hero__name mark {
+  background: transparent;
+  color: var(--green);
+}
+
+.hero__tagline {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-soft);
+  margin-bottom: 40px;
+  text-wrap: pretty;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero__actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ===== ABOUT ===== */
+.about {
+  background: var(--white);
+}
+
+.about__grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 64px;
+  align-items: start;
+}
+
+/* 照片占位 */
+.about__photo-placeholder {
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  border: 3px dashed var(--gray-mid);
+  background: var(--gray-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.5;
+  margin: 0 auto;
+}
+
+.about__text p {
+  margin-bottom: 20px;
+  font-size: 17px;
+  color: var(--text-soft);
+  text-wrap: pretty;
+  line-height: 1.75;
+}
+
+.about__text p:last-child {
+  margin-bottom: 0;
+}
+
+/* 快速信息卡片 */
+.about__cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.about__card {
+  background: var(--gray-light);
+  border-radius: var(--card-radius);
+  padding: 20px 24px;
+  text-align: center;
+}
+
+.about__card-value {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--green);
+  line-height: 1.2;
+}
+
+.about__card-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+}
+
+/* ===== SKILLS ===== */
+.skills {
+  background: var(--gray-light);
+}
+
+.skills__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.skill-card {
+  background: var(--white);
+  border-radius: var(--card-radius);
+  padding: 32px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.skill-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+
+.skill-card__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--white);
+  margin-bottom: 20px;
+}
+
+.skill-card__icon--green { background: var(--green); }
+.skill-card__icon--blue  { background: var(--blue); }
+.skill-card__icon--yellow { background: var(--yellow); color: var(--text); }
+
+.skill-card__name {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.skill-card__desc {
+  font-size: 14px;
+  color: var(--text-soft);
+  margin-bottom: 20px;
+  text-wrap: pretty;
+}
+
+/* 进度条 */
+.skill-card__bar-wrap {
+  position: relative;
+  height: 12px;
+  background: var(--gray-light);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.skill-card__bar-fill {
+  height: 100%;
+  border-radius: 12px;
+  transition: width 0.6s ease;
+}
+
+.skill-card__bar-fill--green { background: var(--green); }
+.skill-card__bar-fill--blue  { background: var(--blue); }
+.skill-card__bar-fill--yellow { background: var(--yellow); }
+
+/* 进度气泡 */
+.skill-card__bubble {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 32px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--white);
+}
+
+.skill-card__bubble--green { background: var(--green); }
+.skill-card__bubble--blue  { background: var(--blue); }
+.skill-card__bubble--yellow { background: var(--yellow); color: var(--text); }
+
+/* ===== PROJECTS ===== */
+.projects {
+  background: var(--white);
+}
+
+.projects__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+
+.project-card {
+  background: var(--white);
+  border: 3px solid var(--gray-mid);
+  border-radius: var(--card-radius);
+  padding: 36px 32px;
+  box-shadow: 0 4px 0 var(--gray-mid);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transform: translateY(0);
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 0 var(--gray-mid);
+}
+
+.project-card__thumb {
+  width: 100%;
+  height: 160px;
+  background: var(--gray-light);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  border: 2px dashed var(--gray-mid);
+}
+
+.project-card__title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.project-card__desc {
+  font-size: 14px;
+  color: var(--text-soft);
+  margin-bottom: 18px;
+  text-wrap: pretty;
+  line-height: 1.6;
+}
+
+.project-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.project-card__tag {
+  display: inline-block;
+  padding: 4px 14px;
+  font-size: 12px;
+  font-weight: 800;
+  border-radius: 40px;
+  color: var(--text);
+  background: var(--gray-light);
+}
+
+/* ===== CONTACT ===== */
+.contact {
+  background: var(--blue);
+  color: var(--white);
+}
+
+.contact .section__label {
+  background: rgba(255,255,255,0.25);
+  color: var(--white);
+}
+
+.contact .section__title {
+  color: var(--white);
+}
+
+.contact .section__desc {
+  color: rgba(255,255,255,0.85);
+}
+
+.contact__cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin-top: 16px;
+}
+
+.contact-card {
+  background: var(--white);
+  border-radius: var(--card-radius);
+  padding: 40px 36px;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+  text-align: center;
+  text-decoration: none;
+  color: var(--text);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transform: translateY(0);
+  display: block;
+}
+
+.contact-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 0 rgba(0,0,0,0.1);
+}
+
+.contact-card:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.contact-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--white);
+  margin-bottom: 20px;
+}
+
+.contact-card__icon--green { background: var(--green); }
+.contact-card__icon--yellow { background: var(--yellow); color: var(--text); }
+
+.contact-card__label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.contact-card__value {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--text);
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  background: var(--blue);
+  border-top: 2px solid rgba(255,255,255,0.2);
+  padding: 32px 40px;
+  text-align: center;
+}
+
+.footer__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.7);
+}
+
+/* ===== 响应式微调（桌面以下简单堆叠） ===== */
+@media (max-width: 1024px) {
+  .about__grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .skills__grid,
+  .projects__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hero__name {
+    font-size: 48px;
+  }
+}
+
+@media (max-width: 680px) {
+  .section {
+    padding: 80px 20px;
+  }
+
+  .section__title {
+    font-size: 30px;
+  }
+
+  .skills__grid,
+  .projects__grid,
+  .contact__cards {
+    grid-template-columns: 1fr;
+  }
+
+  .about__cards {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hero__name {
+    font-size: 38px;
+  }
+
+  .hero__tagline {
+    font-size: 17px;
+  }
+
+  .nav__links a {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 导航栏 ===== -->
+<nav class="nav">
+  <div class="nav__inner">
+    <a href="#" class="nav__logo">卢<span>军霖</span></a>
+    <ul class="nav__links">
+      <li><a href="#about">关于</a></li>
+      <li><a href="#skills">技能</a></li>
+      <li><a href="#projects">项目</a></li>
+      <li><a href="#contact">联系</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ===== 1. HERO 首屏 ===== -->
+<section class="hero">
+  <!-- 装饰几何图形（纯 CSS 圆形/圆角方形，无 SVG） -->
+  <div class="hero__deco hero__deco--yellow"></div>
+  <div class="hero__deco hero__deco--green"></div>
+  <div class="hero__deco hero__deco--blue"></div>
+  <div class="hero__deco hero__deco--squircle hero__deco--sq1"></div>
+  <div class="hero__deco hero__deco--dot hero__deco--dot1"></div>
+  <div class="hero__deco hero__deco--dot hero__deco--dot2"></div>
+  <div class="hero__deco hero__deco--dot hero__deco--dot3"></div>
+
+  <div class="hero__content">
+    <span class="hero__greeting">你好，我是</span>
+    <h1 class="hero__name">卢<mark>军霖</mark></h1>
+    <!-- 一句话定位：内容待补充 -->
+    <p class="hero__tagline">
+      一个热爱技术与创造的前端开发者，专注构建令人愉悦的数字体验。
+      <!-- 定位描述为占位文本，待用户确认后替换 -->
+    </p>
+    <div class="hero__actions">
+      <a href="#projects" class="btn-3d btn-3d--green">查看我的作品</a>
+      <a href="#contact" class="btn-3d btn-3d--blue">与我联系</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 2. 关于我 ===== -->
+<section class="section about" id="about">
+  <div class="section__inner">
+    <span class="section__label">About</span>
+    <h2 class="section__title">关于我</h2>
+    <p class="section__desc">
+      一个 21 岁的技术探索者，对创造美好数字产品充满热情。
+      <!-- 个人介绍概括为占位文本 -->
+    </p>
+
+    <div class="about__grid">
+      <!-- 照片占位区 -->
+      <div class="about__photo-placeholder">
+        照片<br>待补充
+        <!-- 照片待补充 -->
+      </div>
+
+      <div class="about__text">
+        <p>
+          你好！我是卢军霖，今年 21 岁，目前专注于前端开发与用户体验设计。
+          我相信好的产品应该既美观又易用——这正是我每天努力的方向。
+          <!-- 第一段自我介绍为占位文本，待用户提供真实内容后替换 -->
+        </p>
+        <p>
+          在大学期间，我系统学习了计算机科学的基础知识，并在课余时间
+          投入到实际项目中，积累了从零到一构建 Web 应用的经验。
+          我喜欢把复杂问题拆解成简单优雅的解决方案。
+          <!-- 第二段自我介绍为占位文本，待用户提供真实内容后替换 -->
+        </p>
+        <p>
+          工作之外，我热爱探索新工具、阅读技术博客，
+          偶尔也会写点小东西记录自己的思考和成长。
+          <!-- 第三段自我介绍为占位文本，待用户提供真实内容后替换 -->
+        </p>
+
+        <!-- 快速信息卡片 -->
+        <div class="about__cards">
+          <div class="about__card">
+            <div class="about__card-value">卢军霖</div>
+            <div class="about__card-label">姓名</div>
+          </div>
+          <div class="about__card">
+            <div class="about__card-value">21 岁</div>
+            <div class="about__card-label">年龄 / 男</div>
+          </div>
+          <div class="about__card">
+            <!-- 所在地待补充 -->
+            <div class="about__card-value">——</div>
+            <div class="about__card-label">所在地<!-- 待补充 --></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3. 技能专长 ===== -->
+<section class="section skills" id="skills">
+  <div class="section__inner">
+    <span class="section__label">Skills</span>
+    <h2 class="section__title">技能专长</h2>
+    <p class="section__desc">
+      以下是我在学习和实践中积累的核心技术能力。
+      每一项都是当前水平的最佳估计，实际能力以项目产出为准。
+      <!-- 技能列表为占位内容，待用户确认真实技能后替换 -->
+    </p>
+
+    <div class="skills__grid">
+      <!-- 技能卡片：HTML & CSS -->
+      <div class="skill-card">
+        <div class="skill-card__icon skill-card__icon--green">HTML</div>
+        <h3 class="skill-card__name">HTML & CSS</h3>
+        <p class="skill-card__desc">语义化标签、CSS Grid/Flexbox 布局、响应式设计</p>
+        <div class="skill-card__bar-wrap">
+          <div class="skill-card__bar-fill skill-card__bar-fill--green" style="width:90%"></div>
+        </div>
+        <span class="skill-card__bubble skill-card__bubble--green">90%</span>
+      </div>
+
+      <!-- 技能卡片：JavaScript -->
+      <div class="skill-card">
+        <div class="skill-card__icon skill-card__icon--yellow">JS</div>
+        <h3 class="skill-card__name">JavaScript</h3>
+        <p class="skill-card__desc">ES6+ 语法、异步编程、DOM 操作、TypeScript 入门</p>
+        <div class="skill-card__bar-wrap">
+          <div class="skill-card__bar-fill skill-card__bar-fill--yellow" style="width:80%"></div>
+        </div>
+        <span class="skill-card__bubble skill-card__bubble--yellow">80%</span>
+      </div>
+
+      <!-- 技能卡片：React -->
+      <div class="skill-card">
+        <div class="skill-card__icon skill-card__icon--blue">R</div>
+        <h3 class="skill-card__name">React</h3>
+        <p class="skill-card__desc">组件化开发、Hooks、状态管理、React Router</p>
+        <div class="skill-card__bar-wrap">
+          <div class="skill-card__bar-fill skill-card__bar-fill--blue" style="width:75%"></div>
+        </div>
+        <span class="skill-card__bubble skill-card__bubble--blue">75%</span>
+      </div>
+
+      <!-- 技能卡片：Vue -->
+      <div class="skill-card">
+        <div class="skill-card__icon skill-card__icon--green">V</div>
+        <h3 class="skill-card__name">Vue.js</h3>
+        <p class="skill-card__desc">单文件组件、Composition API、Vue Router、Pinia</p>
+        <div class="skill-card__bar-wrap">
+          <div class="skill-card__bar-fill skill-card__bar-fill--green" style="width:70%"></div>
+        </div>
+        <span class="skill-card__bubble skill-card__bubble--green">70%</span>
+      </div>
+
+      <!-- 技能卡片：Node.js -->
+      <div class="skill-card">
+        <div class="skill-card__icon skill-card__icon--yellow">N</div>
+        <h3 class="skill-card__name">Node.js</h3>
+        <p class="skill-card__desc">Express、RESTful API、数据库基础、鉴权</p>
+        <div class="skill-card__bar-wrap">
+          <div class="skill-card__bar-fill skill-card__bar-fill--yellow" style="width:65%"></div>
+        </div>
+        <span class="skill-card__bubble skill-card__bubble--yellow">65%</span>
+      </div>
+
+      <!-- 技能卡片：Git -->
+      <div class="skill-card">
+        <div class="skill-card__icon skill-card__icon--blue">G</div>
+        <h3 class="skill-card__name">Git & GitHub</h3>
+        <p class="skill-card__desc">分支管理、协作流程、CI/CD 基础、代码审查</p>
+        <div class="skill-card__bar-wrap">
+          <div class="skill-card__bar-fill skill-card__bar-fill--blue" style="width:80%"></div>
+        </div>
+        <span class="skill-card__bubble skill-card__bubble--blue">80%</span>
+      </div>
+    </div>
+    <!-- 技能列表及百分比为占位内容，待用户提供真实数据后调整 -->
+  </div>
+</section>
+
+<!-- ===== 4. 项目作品 ===== -->
+<section class="section projects" id="projects">
+  <div class="section__inner">
+    <span class="section__label">Projects</span>
+    <h2 class="section__title">项目作品</h2>
+    <p class="section__desc">
+      以下是我参与和完成的部分项目。
+      每个项目都让我学到了新的东西，也带来了成长的喜悦。
+      <!-- 项目列表为占位内容，待用户提供真实项目后替换 -->
+    </p>
+
+    <div class="projects__grid">
+      <!-- 项目卡片 1 -->
+      <article class="project-card">
+        <!-- 项目截图待补充 -->
+        <div class="project-card__thumb">项目截图<br>待补充</div>
+        <h3 class="project-card__title">项目名称 A</h3>
+        <!-- 项目描述待补充 -->
+        <p class="project-card__desc">
+          这是一个关于某领域的完整 Web 应用，包含用户系统、数据展示和交互功能。
+          <!-- 项目描述为占位文本 -->
+        </p>
+        <div class="project-card__tags">
+          <span class="project-card__tag">React</span>
+          <span class="project-card__tag">Node.js</span>
+        </div>
+        <a href="#" class="btn-3d btn-3d--outline">查看详情</a>
+      </article>
+
+      <!-- 项目卡片 2 -->
+      <article class="project-card">
+        <!-- 项目截图待补充 -->
+        <div class="project-card__thumb">项目截图<br>待补充</div>
+        <h3 class="project-card__title">项目名称 B</h3>
+        <!-- 项目描述待补充 -->
+        <p class="project-card__desc">
+          一个移动优先的单页面应用，注重性能和用户体验，支持离线访问。
+          <!-- 项目描述为占位文本 -->
+        </p>
+        <div class="project-card__tags">
+          <span class="project-card__tag">Vue</span>
+          <span class="project-card__tag">PWA</span>
+        </div>
+        <a href="#" class="btn-3d btn-3d--outline">查看详情</a>
+      </article>
+
+      <!-- 项目卡片 3 -->
+      <article class="project-card">
+        <!-- 项目截图待补充 -->
+        <div class="project-card__thumb">项目截图<br>待补充</div>
+        <h3 class="project-card__title">项目名称 C</h3>
+        <!-- 项目描述待补充 -->
+        <p class="project-card__desc">
+          一个数据可视化仪表盘，将复杂数据集转化为直观的图表和洞察。
+          <!-- 项目描述为占位文本 -->
+        </p>
+        <div class="project-card__tags">
+          <span class="project-card__tag">D3.js</span>
+          <span class="project-card__tag">TypeScript</span>
+        </div>
+        <a href="#" class="btn-3d btn-3d--outline">查看详情</a>
+      </article>
+    </div>
+    <!-- 以上三个项目均为占位内容，名称、描述、技术标签待用户替换为真实数据 -->
+  </div>
+</section>
+
+<!-- ===== 5. 联系方式 ===== -->
+<section class="section contact" id="contact">
+  <div class="section__inner">
+    <span class="section__label">Contact</span>
+    <h2 class="section__title">联系我</h2>
+    <p class="section__desc">
+      如果你对我的作品感兴趣，或者有合作的想法，欢迎随时联系我。
+    </p>
+
+    <div class="contact__cards">
+      <!-- 电话 -->
+      <a href="tel:18316208449" class="contact-card">
+        <div class="contact-card__icon contact-card__icon--green">TEL</div>
+        <div class="contact-card__label">电话号码</div>
+        <div class="contact-card__value">18316208449</div>
+      </a>
+
+      <!-- 邮箱 -->
+      <a href="mailto:lucifer.box147@gmail.com" class="contact-card">
+        <div class="contact-card__icon contact-card__icon--yellow">@</div>
+        <div class="contact-card__label">电子邮箱</div>
+        <div class="contact-card__value">lucifer.box147@gmail.com</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 页脚 ===== -->
+<footer class="footer">
+  <div class="footer__inner">
+    &copy; 2026 卢军霖. 保留所有权利。<br>
+    本页面为设计变体 #4（糖果色凸起立体按钮游戏化），内容多为占位文本。
+    <!-- 页脚标注为设计稿说明 -->
+  </div>
+</footer>
+
+</body>
+</html>

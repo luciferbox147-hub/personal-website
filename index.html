@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<!--
+  DESIGN REASONING v3
+  ===================
+  Base: Jason Bergh cinematic dark + 21st.dev/Aceternity UI interaction patterns.
+
+  v3 Changes:
+  - Hero: mantra quote first, name secondary (feels more natural)
+  - Infinite Marquee: scrolling keyword belt with gradient fade edges
+  - Floating Particles: subtle ambient dots animating in background
+  - Enhanced scroll reveals: staggered paragraphs within sections
+  - Pulse glow on accent elements
+  - Magnetic hover on interactive links
+  - Smoother section transitions with layered parallax
+  - Film strips now have subtle scroll-driven rotation
+
+  Emotional tone: Quiet confidence — like entering a dark cinema.
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卢军霖 — Personal Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET & CUSTOM PROPERTIES
+   ============================================================ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#1e1e1e;--bg-deep:#171717;--bg-card:#1a1a1a;
+  --cream:#FFEEC8;--cream-light:#FFFBF2;
+  --warm-mid:oklch(55% 0.02 85);--warm-dark:oklch(35% 0.01 80);
+  --film-hole:oklch(28% 0 0);--accent-glow:oklch(85% 0.06 80 / 0.15);
+  --grid-gap:clamp(1rem,3vw,3rem);
+  --section-pad:clamp(4rem,10vw,10rem);
+}
+html{
+  background:var(--bg);color:var(--cream-light);
+  font-family:'Inter',system-ui,sans-serif;font-weight:300;
+  font-size:clamp(16px,1.2vw,18px);line-height:1.7;
+  text-wrap:pretty;scroll-behavior:smooth;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+}
+html::-webkit-scrollbar{width:5px}
+html::-webkit-scrollbar-track{background:var(--bg)}
+html::-webkit-scrollbar-thumb{background:oklch(35% 0.01 80);border-radius:3px}
+
+/* ============================================================
+   SCROLL PROGRESS
+   ============================================================ */
+.scroll-progress{
+  position:fixed;top:0;left:0;height:2px;background:var(--cream);
+  z-index:200;width:0%;transition:width .1s linear;
+}
+
+/* ============================================================
+   FLOATING PARTICLES (ambient background)
+   ============================================================ */
+.particles-layer{
+  position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+}
+.particle{
+  position:absolute;border-radius:50%;
+  background:var(--cream);
+  animation:floatUp linear infinite;
+  opacity:0;
+}
+@keyframes floatUp{
+  0%{transform:translateY(100vh) scale(0);opacity:0}
+  10%{opacity:.5}
+  90%{opacity:.1}
+  100%{transform:translateY(-10vh) scale(1);opacity:0}
+}
+
+
+/* ============================================================
+   FILM STRIPS (with subtle rotation parallax)
+   ============================================================ */
+.film-strip{
+  position:fixed;top:0;left:0;width:48px;height:100vh;
+  z-index:100;pointer-events:none;will-change:background-position;
+  background:
+    repeating-linear-gradient(to bottom,transparent 0px,transparent 18px,var(--film-hole) 18px,var(--film-hole) 24px,transparent 24px,transparent 42px) 8px 0/10px 42px repeat-y,
+    repeating-linear-gradient(to bottom,transparent 0px,transparent 18px,var(--film-hole) 18px,var(--film-hole) 24px,transparent 24px,transparent 42px) 30px 0/10px 42px repeat-y,
+    linear-gradient(to right,var(--bg) 0px,var(--bg) 6px,oklch(25% 0 0) 6px,oklch(25% 0 0) 42px,var(--bg) 42px,var(--bg) 48px);
+}
+.film-strip-right{
+  position:fixed;top:0;right:0;width:48px;height:100vh;
+  z-index:100;pointer-events:none;will-change:background-position;
+  background:
+    repeating-linear-gradient(to bottom,transparent 0px,transparent 18px,var(--film-hole) 18px,var(--film-hole) 24px,transparent 24px,transparent 42px) 8px 0/10px 42px repeat-y,
+    repeating-linear-gradient(to bottom,transparent 0px,transparent 18px,var(--film-hole) 18px,var(--film-hole) 24px,transparent 24px,transparent 42px) 30px 0/10px 42px repeat-y,
+    linear-gradient(to left,var(--bg) 0px,var(--bg) 6px,oklch(25% 0 0) 6px,oklch(25% 0 0) 42px,var(--bg) 42px,var(--bg) 48px);
+}
+
+/* ============================================================
+   PAGE WRAPPER
+   ============================================================ */
+.page{
+  max-width:1440px;margin:0 auto;padding:0 calc(48px + var(--grid-gap));
+  position:relative;z-index:1;
+}
+
+/* ============================================================
+   FILM RULE
+   ============================================================ */
+.film-rule{
+  display:block;width:100%;height:1px;border:none;
+  background:linear-gradient(to right,transparent 0%,var(--warm-mid) 15%,var(--warm-mid) 85%,transparent 100%);
+  margin:0;position:relative;opacity:0;
+  transform:scaleX(0);transition:transform 1.2s cubic-bezier(.22,.61,.36,1),opacity .6s ease;
+}
+.film-rule.visible{opacity:1;transform:scaleX(1)}
+.film-rule::before,.film-rule::after{
+  content:'';position:absolute;top:-2.5px;width:6px;height:6px;
+  border-radius:50%;background:var(--warm-mid);
+}
+.film-rule::before{left:14%}.film-rule::after{right:14%}
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.display-font{font-family:'Playfair Display','Georgia','Times New Roman',serif;font-weight:500;letter-spacing:-.01em}
+h1,h2,h3,h4{font-family:'Playfair Display','Georgia','Times New Roman',serif;font-weight:500;line-height:1.05;letter-spacing:-.015em;color:var(--cream)}
+.section-label{font-family:'Inter',system-ui,sans-serif;font-size:.7rem;font-weight:400;text-transform:uppercase;letter-spacing:.28em;color:var(--warm-mid);margin-bottom:1rem}
+.placeholder-tag{display:inline-block;font-family:'Inter',system-ui,sans-serif;font-size:.6rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--warm-mid);border:1px solid oklch(55% 0.02 85/.3);padding:.15em .7em;margin-left:.4em;vertical-align:middle}
+
+/* ============================================================
+   SCROLL REVEAL
+   ============================================================ */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.22,.61,.36,1),transform .9s cubic-bezier(.22,.61,.36,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-stagger>*{opacity:0;transform:translateY(30px);transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1)}
+.reveal-stagger.visible>:nth-child(1){transition-delay:.05s;opacity:1;transform:translateY(0)}
+.reveal-stagger.visible>:nth-child(2){transition-delay:.15s;opacity:1;transform:translateY(0)}
+.reveal-stagger.visible>:nth-child(3){transition-delay:.25s;opacity:1;transform:translateY(0)}
+.reveal-stagger.visible>:nth-child(4){transition-delay:.35s;opacity:1;transform:translateY(0)}
+.reveal-stagger.visible>:nth-child(5){transition-delay:.45s;opacity:1;transform:translateY(0)}
+.reveal-stagger.visible>:nth-child(6){transition-delay:.55s;opacity:1;transform:translateY(0)}
+
+/* ============================================================
+   HERO BACKGROUND BEAMS
+   ============================================================ */
+.beams-container{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.beam{
+  position:absolute;top:-400px;width:1px;height:1200px;
+  background:linear-gradient(to bottom,transparent 0%,oklch(85% 0.08 80/.12) 30%,oklch(85% 0.08 80/.04) 70%,transparent 100%);
+  animation:beamSway 8s ease-in-out infinite;transform-origin:top center;
+}
+.beam:nth-child(1){left:15%;animation-delay:0s;animation-duration:7s}
+.beam:nth-child(2){left:35%;animation-delay:-2s;animation-duration:9s}
+.beam:nth-child(3){left:55%;animation-delay:-4s;animation-duration:8.5s}
+.beam:nth-child(4){left:75%;animation-delay:-6s;animation-duration:7.5s}
+@keyframes beamSway{
+  0%,100%{transform:rotate(-3deg) scaleY(.9);opacity:.5}
+  25%{transform:rotate(2deg) scaleY(1.1);opacity:.8}
+  50%{transform:rotate(-1deg) scaleY(.95);opacity:.6}
+  75%{transform:rotate(3deg) scaleY(1.05);opacity:.7}
+}
+
+/* ============================================================
+   CURSOR SPOTLIGHT
+   ============================================================ */
+.spotlight{
+  position:fixed;pointer-events:none;z-index:50;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,oklch(85% 0.06 80/.10) 0%,oklch(85% 0.06 80/.03) 40%,transparent 70%);
+  transform:translate(-50%,-50%);transition:opacity .4s ease;opacity:0;
+}
+.spotlight.active{opacity:1}
+
+/* ============================================================
+   HERO — mantra quote first, name secondary
+   ============================================================ */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  position:relative;overflow:hidden;
+}
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 30%,transparent 30%,oklch(0% 0 0/.55) 100%);
+  pointer-events:none;z-index:0;
+}
+.hero-content{position:relative;z-index:1;padding:var(--section-pad) 0 var(--section-pad) clamp(3rem,7vw,8rem);width:100%}
+
+/* Frame counter */
+.hero-frame{
+  font-family:'JetBrains Mono','Courier New',monospace;
+  font-size:.62rem;font-weight:400;letter-spacing:.3em;
+  color:var(--warm-mid);margin-bottom:clamp(1.5rem,4vw,3rem);
+}
+
+/* Main quote — the hero */
+.hero-quote{
+  font-family:'Noto Serif SC','Playfair Display','Georgia',serif;
+  font-size:clamp(2.5rem,7vw,6.5rem);font-weight:900;
+  line-height:1.35;letter-spacing:.08em;
+  color:var(--cream);max-width:16ch;
+  margin-bottom:clamp(1.5rem,3vw,2.5rem);
+}
+.hero-quote .highlight{
+  font-style:italic;color:var(--cream);
+  position:relative;
+}
+.hero-quote .highlight::after{
+  content:'';position:absolute;bottom:.05em;left:0;width:100%;height:.05em;
+  background:var(--cream);opacity:.3;
+}
+
+/* Name — secondary, revealed after quote */
+.hero-name{
+  font-family:'Playfair Display','Georgia',serif;
+  font-size:clamp(1.4rem,3vw,2.2rem);font-weight:400;
+  font-style:italic;color:var(--warm-mid);
+  margin-bottom:clamp(2rem,5vw,4rem);
+  opacity:0;transform:translateY(20px);
+  animation:fadeUpIn 1s .8s cubic-bezier(.22,.61,.36,1) forwards;
+}
+.hero-name strong{font-style:normal;font-weight:700;color:var(--cream-light)}
+@keyframes fadeUpIn{to{opacity:1;transform:translateY(0)}}
+
+/* Typewriter area */
+.typewriter-line{
+  font-family:'JetBrains Mono','Courier New',monospace;
+  font-size:.7rem;letter-spacing:.18em;
+  color:var(--warm-mid);min-height:1.5em;
+}
+.typewriter-cursor{
+  display:inline-block;width:2px;height:1em;
+  background:var(--cream);vertical-align:text-bottom;margin-left:2px;
+  animation:cursorBlink .8s step-end infinite;
+}
+@keyframes cursorBlink{0%,100%{opacity:1}50%{opacity:0}}
+
+.hero-meta{
+  display:flex;gap:3rem;margin-top:clamp(3rem,8vw,6rem);
+  font-family:'Inter',system-ui,sans-serif;font-size:.7rem;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--warm-mid);
+}
+.hero-meta span{display:flex;align-items:center;gap:.6rem;transition:color .4s ease;cursor:default}
+.hero-meta span:hover{color:var(--cream)}
+.hero-meta span::before{
+  content:'';display:block;width:18px;height:1px;background:var(--warm-mid);
+  transition:width .4s ease,background .4s ease;
+}
+.hero-meta span:hover::before{width:28px;background:var(--cream)}
+
+/* ============================================================
+   INFINITE MARQUEE (keyword belt)
+   ============================================================ */
+.marquee-section{
+  padding:clamp(2rem,5vw,4rem) 0;overflow:hidden;position:relative;
+}
+.marquee-track{
+  display:flex;gap:clamp(2rem,5vw,5rem);
+  animation:marqueeScroll 40s linear infinite;
+  width:max-content;
+}
+.marquee-track:hover{animation-play-state:paused}
+@keyframes marqueeScroll{to{transform:translateX(-50%)}}
+.marquee-item{
+  font-family:'Playfair Display','Georgia',serif;
+  font-size:clamp(1.5rem,3.5vw,3rem);font-weight:600;
+  color:oklch(75% 0.03 85/.35);white-space:nowrap;
+  transition:color .5s ease;
+  cursor:default;user-select:none;
+}
+.marquee-item:hover{color:var(--cream)}
+.marquee-item.accent{color:var(--cream);font-style:italic}
+/* Gradient fade masks */
+.marquee-section::before,.marquee-section::after{
+  content:'';position:absolute;top:0;bottom:0;width:clamp(80px,15vw,200px);z-index:2;pointer-events:none;
+}
+.marquee-section::before{left:0;background:linear-gradient(to right,var(--bg) 0%,transparent 100%)}
+.marquee-section::after{right:0;background:linear-gradient(to left,var(--bg) 0%,transparent 100%)}
+
+/* ============================================================
+   ABOUT
+   ============================================================ */
+.about{padding:var(--section-pad) 0}
+.about-header{margin-bottom:clamp(2rem,5vw,5rem)}
+.about h2{font-size:clamp(3rem,6vw,5.5rem);font-weight:600;line-height:.95}
+.about h2 .italic-first{font-style:italic}
+.about-grid{display:grid;grid-template-columns:1fr 2fr;gap:var(--grid-gap)}
+.about-photo-wrapper{
+  position:relative;align-self:start;
+}
+.about-photo{
+  width:100%;aspect-ratio:3/4;object-fit:cover;display:block;
+  filter:grayscale(15%) contrast(1.05);
+  border:1px solid oklch(55% 0.02 85/.18);
+  transition:border-color .6s ease,filter .6s ease;
+}
+.about:hover .about-photo{
+  border-color:oklch(75% 0.04 85/.35);filter:grayscale(0%) contrast(1.1);
+}
+.about-photo-wrapper::after{
+  content:'';position:absolute;inset:-5px;
+  border:1px solid oklch(55% 0.02 85/.06);
+  pointer-events:none;transition:border-color .6s ease;
+}
+.about:hover .about-photo-wrapper::after{border-color:oklch(75% 0.04 85/.15)}
+.about-body{display:flex;flex-direction:column;gap:1.5rem}
+.about-body .lead{
+  font-family:'Playfair Display','Georgia',serif;
+  font-size:clamp(1.3rem,2vw,1.8rem);font-weight:400;
+  line-height:1.5;color:var(--cream);
+}
+.about-lead-quote{
+  font-family:'Playfair Display','Georgia',serif;
+  font-size:2.5em;font-weight:700;line-height:0;
+  color:oklch(75% 0.04 85/.25);vertical-align:-.15em;
+  margin-right:.05em;user-select:none;
+}
+.about-body p{font-size:.95rem;line-height:1.85;color:oklch(82% 0.02 90);max-width:55ch}
+.about-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:var(--grid-gap);margin-top:clamp(2rem,5vw,4rem);
+  padding-top:clamp(1.5rem,3vw,2.5rem);
+  border-top:1px solid oklch(55% 0.02 85/.2);
+}
+.about-stat-number{
+  font-family:'Playfair Display','Georgia',serif;
+  font-size:clamp(2rem,4vw,3.5rem);font-weight:600;
+  font-style:italic;color:var(--cream);line-height:1;
+}
+.about-stat-suffix{
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:.45em;font-weight:300;font-style:normal;
+  letter-spacing:.08em;color:var(--warm-mid);margin-left:.15em;
+}
+.about-stat-label{
+  font-family:'Inter',system-ui,sans-serif;font-size:.65rem;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--warm-mid);margin-top:.5rem;
+}
+.about-stat-item{cursor:default;transition:transform .3s ease}
+.about-stat-item:hover{transform:translateY(-4px)}
+
+/* ============================================================
+   SKILLS (TOC list)
+   ============================================================ */
+.skills{padding:var(--section-pad) 0}
+.skills-header{margin-bottom:clamp(3rem,8vw,8rem)}
+.skills h2{font-size:clamp(3rem,6vw,5.5rem);font-weight:600;line-height:.95}
+.skills h2 .italic-first{font-style:italic}
+.skills-toc{display:grid;grid-template-columns:1fr 1fr;gap:0;column-gap:var(--grid-gap)}
+.toc-item{
+  display:grid;grid-template-columns:auto 1fr;align-items:baseline;
+  gap:clamp(1rem,3vw,2.5rem);padding:clamp(1.2rem,2.5vw,2rem) 0;
+  border-bottom:1px solid oklch(55% 0.02 85/.15);
+  position:relative;cursor:default;
+  transition:background .4s ease,padding-left .4s ease;
+}
+.toc-item:hover{background:oklch(90% 0.03 85/.03);padding-left:.8rem}
+.toc-item::after{
+  content:'';position:absolute;left:0;bottom:0;width:0%;height:1px;
+  background:var(--cream);transition:width .5s cubic-bezier(.22,.61,.36,1);
+}
+.toc-item:hover::after{width:100%}
+.toc-number{
+  font-family:'Playfair Display','Georgia',serif;
+  font-size:clamp(3rem,5vw,5rem);font-weight:700;font-style:italic;
+  line-height:.7;color:oklch(75% 0.04 85/.10);
+  user-select:none;min-width:1.2em;transition:color .5s ease;
+}
+.toc-item:hover .toc-number{color:oklch(75% 0.04 85/.25)}
+.toc-content h3{font-size:clamp(1.2rem,1.8vw,1.6rem);font-weight:600;margin-bottom:.35rem;color:var(--cream)}
+.toc-content p{font-size:.8rem;color:var(--warm-mid);font-family:'Inter',system-ui,sans-serif;max-width:32ch}
+
+/* ============================================================
+   SKILL MODAL
+   ============================================================ */
+.project-modal-overlay{
+  position:fixed;inset:0;z-index:999;
+  background:oklch(0% 0 0/.55);backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(1rem,3vw,3rem);
+  opacity:0;pointer-events:none;
+  transition:opacity .35s ease;
+}
+.project-modal-overlay.open{opacity:1;pointer-events:auto}
+.project-modal{
+  background:oklch(18% 0.01 85/.92);backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-radius:12px;overflow:hidden;
+  box-shadow:0 0 0 1px oklch(100% 0 0/.06),0 24px 80px oklch(0% 0 0/.55);
+  max-width:900px;width:100%;max-height:85vh;
+  position:relative;
+  transform:translateY(24px) scale(.96);
+  transition:transform .5s cubic-bezier(.16,1,.3,1);
+}
+.project-modal-overlay.open .project-modal{transform:translateY(0) scale(1)}
+.project-modal-close{
+  position:absolute;top:.75rem;right:.75rem;z-index:10;
+  width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;
+  background:oklch(100% 0 0/.06);box-shadow:0 0 0 1px oklch(100% 0 0/.08);
+  border:none;color:oklch(100% 0 0/.7);font-size:1rem;cursor:pointer;
+  transition:background .25s ease,color .25s ease,transform .25s ease;
+}
+.project-modal-close:hover{background:oklch(100% 0 0/.12);color:oklch(100% 0 0/.95);transform:scale(1.08)}
+.project-modal-close:active{transform:scale(.94)}
+.project-modal-body{display:grid;grid-template-columns:1.2fr 1fr;min-height:420px}
+.project-modal-gallery{
+  position:relative;overflow:hidden;background:var(--bg-deep);
+  display:grid;align-items:center;justify-items:center;
+  min-height:0;
+}
+.project-modal-gallery img{
+  width:100%;height:100%;object-fit:contain;display:block;
+  grid-area:1/1;opacity:0;max-height:70vh;
+  transition:opacity .4s ease;
+}
+.project-modal-gallery img.active{opacity:1}
+.project-modal-gallery-nav{
+  position:absolute;bottom:.6rem;left:50%;transform:translateX(-50%);
+  display:flex;gap:.4rem;z-index:5;
+}
+.project-modal-gallery-dot{
+  width:5px;height:5px;border-radius:50%;
+  box-shadow:0 0 0 1px oklch(100% 0 0/.25);
+  background:transparent;cursor:pointer;transition:background .25s ease,box-shadow .25s ease;
+  padding:0;
+}
+.project-modal-gallery-dot.active{background:oklch(100% 0 0/.85);box-shadow:0 0 0 1px oklch(100% 0 0/.85)}
+.project-modal-gallery-dot:hover:not(.active){box-shadow:0 0 0 1px oklch(100% 0 0/.5)}
+.project-modal-gallery-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:5;
+  width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;
+  background:oklch(0% 0 0/.35);box-shadow:0 0 0 1px oklch(100% 0 0/.08);
+  border:none;color:oklch(100% 0 0/.6);font-size:.7rem;cursor:pointer;
+  transition:background .25s ease,color .25s ease,transform .25s ease;
+}
+.project-modal-gallery-arrow:hover{background:oklch(0% 0 0/.6);color:oklch(100% 0 0/.9);transform:translateY(-50%) scale(1.1)}
+.project-modal-gallery-arrow:active{transform:translateY(-50%) scale(.9)}
+.project-modal-gallery-arrow.prev{left:.5rem}
+.project-modal-gallery-arrow.next{right:.5rem}
+.project-modal-info{
+  padding:clamp(1.5rem,3vw,2.5rem);display:flex;flex-direction:column;gap:1rem;
+}
+.project-modal-info h3{
+  font-family:'Playfair Display','Georgia',serif;
+  font-size:clamp(1.3rem,2vw,1.8rem);font-weight:600;color:var(--cream);
+}
+.project-modal-info .project-modal-number{
+  font-family:'JetBrains Mono','Courier New',monospace;
+  font-size:.62rem;letter-spacing:.22em;color:var(--warm-mid);
+}
+.project-modal-info p{
+  font-size:.85rem;line-height:1.85;color:oklch(82% 0.02 90);
+}
+.project-modal-info .project-modal-tags{
+  display:flex;gap:.5rem;flex-wrap:wrap;margin-top:auto;
+  font-family:'JetBrains Mono','Courier New',monospace;font-size:.6rem;
+  letter-spacing:.12em;color:var(--warm-mid);
+}
+.project-modal-info .project-modal-tags span{
+  border:1px solid oklch(55% 0.02 85/.2);padding:.3em .8em;
+}
+@media(max-width:700px){
+  .project-modal-body{grid-template-columns:1fr;min-height:auto}
+  .project-modal-gallery{aspect-ratio:auto;min-height:260px}
+  .project-modal-gallery img{max-height:50vh}
+}
+
+/* ============================================================
+   PROJECTS (3D tilt + card spotlight)
+   ============================================================ */
+.projects{padding:var(--section-pad) 0 var(--section-pad) clamp(2rem,5vw,6rem)}
+.projects-header{margin-bottom:clamp(3rem,8vw,8rem)}
+.projects h2{font-size:clamp(3rem,6vw,5.5rem);font-weight:600;line-height:.95}
+.projects h2 .italic-first{font-style:italic}
+.project-spread{
+  display:grid;grid-template-columns:1fr 1fr;gap:var(--grid-gap);
+  margin-bottom:clamp(4rem,8vw,8rem);
+}
+.tilt-card{perspective:1200px}
+.tilt-card-inner{transition:transform .1s ease-out;will-change:transform}
+.project-image-placeholder{
+  aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;cursor:pointer;
+  background:linear-gradient(135deg,oklch(28% 0.01 85/.6) 0%,oklch(22% 0.01 85/.8) 100%);
+  transition:box-shadow .5s ease;
+}
+.tilt-card:hover .project-image-placeholder{box-shadow:0 20px 60px oklch(0% 0 0/.5)}
+.project-image-placeholder::before{
+  content:'';position:absolute;inset:8px;
+  border:1px solid oklch(55% 0.02 85/.25);pointer-events:none;
+  transition:border-color .5s ease;
+}
+.tilt-card:hover .project-image-placeholder::before{border-color:oklch(75% 0.04 85/.45)}
+.card-spotlight{
+  position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(circle at center,oklch(85% 0.06 80/.12) 0%,transparent 60%);
+  opacity:0;transition:opacity .3s ease;
+}
+.tilt-card:hover .card-spotlight{opacity:1}
+.project-image-placeholder::after{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:.5;pointer-events:none;
+}
+.placeholder-image-label{
+  font-family:'Inter',system-ui,sans-serif;font-size:.7rem;font-weight:400;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--warm-mid);
+  position:relative;z-index:1;transition:color .4s ease,transform .4s ease;
+}
+.tilt-card:hover .placeholder-image-label{color:var(--cream);transform:scale(1.05)}
+.project-info{display:flex;flex-direction:column;justify-content:center;gap:1.2rem}
+.project-number{
+  font-family:'JetBrains Mono','Courier New',monospace;
+  font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--warm-mid);
+}
+.project-info h3{font-size:clamp(1.6rem,2.8vw,2.6rem);font-weight:600;line-height:1.1}
+.project-info h3 .italic-first{font-style:italic}
+.project-info p{font-size:.88rem;color:var(--warm-mid);max-width:40ch;line-height:1.75}
+.project-tags{display:flex;gap:.6rem;flex-wrap:wrap;font-family:'JetBrains Mono','Courier New',monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--warm-mid)}
+.project-tags span{
+  border:1px solid oklch(55% 0.02 85/.25);padding:.3em .9em;
+  transition:border-color .4s ease,color .4s ease,background .4s ease;
+}
+.project-tags span:hover{border-color:var(--cream);color:var(--cream);background:oklch(90% 0.03 85/.05)}
+.project-spread.reverse .project-image-placeholder{order:2}
+.project-spread.reverse .project-info{order:1}
+
+/* ============================================================
+   CONTACT
+   ============================================================ */
+.contact{padding:var(--section-pad) 0;border-top:1px solid oklch(55% 0.02 85/.15)}
+.contact-inner{display:grid;grid-template-columns:1fr 1fr;gap:var(--grid-gap);align-items:end}
+.contact h2{font-size:clamp(2.5rem,5vw,4.5rem);font-weight:600;line-height:.95}
+.contact h2 .italic-first{font-style:italic}
+.contact-details{display:flex;align-items:center;gap:clamp(1.2rem,2.5vw,2rem);font-family:'Inter',system-ui,sans-serif;font-size:.9rem;color:var(--cream-light)}
+.contact-details a{color:var(--cream-light);text-decoration:none;border-bottom:1px solid oklch(87% 0.03 90/.3);padding-bottom:.15em;transition:border-color .3s ease,color .3s ease}
+.contact-details a:hover{border-color:var(--cream);color:var(--cream)}
+.contact-details .contact-label{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--warm-mid)}
+.contact-lines{display:flex;flex-direction:column;gap:.8rem}
+.contact-qr{
+  width:clamp(140px,18vw,200px);height:auto;display:block;
+  border-radius:8px;border:1px solid oklch(55% 0.02 85/.15);
+  transition:border-color .4s ease;
+  flex-shrink:0;
+}
+.contact-qr:hover{border-color:oklch(75% 0.04 85/.4)}
+.footer-bottom{margin-top:clamp(4rem,8vw,8rem);display:flex;justify-content:space-between;align-items:center;font-family:'Inter',system-ui,sans-serif;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--warm-mid)}
+
+/* ============================================================
+   PULSE GLOW on section headings
+   ============================================================ */
+@keyframes subtlePulse{
+  0%,100%{text-shadow:0 0 0 transparent}
+  50%{text-shadow:0 0 30px var(--accent-glow)}
+}
+.section-label{animation:subtlePulse 4s ease-in-out infinite}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:900px){
+  .film-strip,.film-strip-right{width:24px}
+  .film-strip{background:repeating-linear-gradient(to bottom,transparent 0px,transparent 18px,var(--film-hole) 18px,var(--film-hole) 22px,transparent 22px,transparent 40px) 4px 0/6px 100% no-repeat,linear-gradient(to right,var(--bg) 0px,var(--bg) 3px,oklch(25% 0 0) 3px,oklch(25% 0 0) 21px,var(--bg) 21px,var(--bg) 24px)}
+  .film-strip-right{background:repeating-linear-gradient(to bottom,transparent 0px,transparent 18px,var(--film-hole) 18px,var(--film-hole) 22px,transparent 22px,transparent 40px) 4px 0/6px 100% no-repeat,linear-gradient(to left,var(--bg) 0px,var(--bg) 3px,oklch(25% 0 0) 3px,oklch(25% 0 0) 21px,var(--bg) 21px,var(--bg) 24px)}
+  .page{padding:0 calc(24px + 1rem)}
+  .about-grid,.skills-toc,.project-spread,.contact-inner{grid-template-columns:1fr}
+  .project-spread.reverse .project-image-placeholder,.project-spread.reverse .project-info{order:0}
+  .contact-details{align-items:start}
+  .hero-quote{font-size:clamp(2rem,10vw,4rem)}
+  .hero-name{font-size:clamp(1rem,5vw,1.5rem)}
+  .about-stats{grid-template-columns:1fr;gap:1.5rem}
+  .hero-meta{flex-direction:column;gap:1rem}
+  .footer-bottom{flex-direction:column;gap:.5rem;align-items:start}
+  .spotlight{display:none}
+  .marquee-item{font-size:clamp(1rem,4vw,1.8rem)}
+}
+@media(max-width:600px){
+  .hero-quote{font-size:clamp(1.6rem,7vw,2.5rem)}
+  .hero-meta{gap:.5rem;font-size:.6rem}
+}
+</style>
+</head>
+<body>
+
+<!-- Scroll Progress -->
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<!-- Floating Particles -->
+<div class="particles-layer" id="particles" aria-hidden="true"></div>
+
+
+<!-- Cursor Spotlight -->
+<div class="spotlight" id="spotlight" aria-hidden="true"></div>
+
+<!-- Film Strips -->
+<div class="film-strip" id="filmLeft" aria-hidden="true"></div>
+<div class="film-strip-right" id="filmRight" aria-hidden="true"></div>
+
+<main class="page">
+
+  <!-- ============================================================
+       HERO — mantra quote first, name secondary
+       ============================================================ -->
+  <section class="hero reveal" id="hero">
+    <div class="beams-container" aria-hidden="true">
+      <div class="beam"></div><div class="beam"></div>
+      <div class="beam"></div><div class="beam"></div>
+    </div>
+    <div class="hero-content">
+      <p class="hero-frame">F R A M E &ensp;0 0 1</p>
+      <h1 class="hero-quote">
+        在<span class="highlight">光</span>与<span class="highlight">影</span>之间，<br>找到自己的<span class="highlight">帧</span>。
+      </h1>
+      <p class="hero-name">— <strong>卢军霖</strong></p>
+      <div class="typewriter-line" id="typewriterTarget"></div>
+      <div class="hero-meta">
+        <span>Creative</span>
+        <span>Builder</span>
+        <span>Storyteller</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       INFINITE MARQUEE — keyword belt
+       ============================================================ -->
+  <div class="marquee-section" aria-hidden="true">
+    <div class="marquee-track" id="marqueeTrack">
+      <span class="marquee-item accent">&loz; AI Agent</span>
+      <span class="marquee-item">Docker</span>
+      <span class="marquee-item accent">&loz; API Gateway</span>
+      <span class="marquee-item">微信小程序</span>
+      <span class="marquee-item accent">&loz; 数据分析</span>
+      <span class="marquee-item">Python</span>
+      <span class="marquee-item accent">&loz; 视频剪辑</span>
+      <span class="marquee-item">Claude Code</span>
+      <span class="marquee-item accent">&loz; 门店运营</span>
+      <span class="marquee-item">DM 主持</span>
+      <span class="marquee-item accent">&loz; AI Agent</span>
+      <span class="marquee-item">Docker</span>
+      <span class="marquee-item accent">&loz; API Gateway</span>
+      <span class="marquee-item">微信小程序</span>
+      <span class="marquee-item accent">&loz; 数据分析</span>
+      <span class="marquee-item">Python</span>
+      <span class="marquee-item accent">&loz; 视频剪辑</span>
+      <span class="marquee-item">Claude Code</span>
+      <span class="marquee-item accent">&loz; 门店运营</span>
+      <span class="marquee-item">DM 主持</span>
+    </div>
+  </div>
+
+  <hr class="film-rule reveal" aria-hidden="true">
+
+  <!-- ============================================================
+       ABOUT
+       ============================================================ -->
+  <section class="about reveal" id="about">
+    <div class="about-header">
+      <p class="section-label">Chapter 01 / 关于</p>
+      <h2><span class="italic-first">A</span>bout</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-photo-wrapper">
+        <img class="about-photo" src="assets/img/个人照片.jpg" alt="卢军霖">
+      </div>
+      <div class="about-body">
+        <p class="lead">
+          <span class="about-lead-quote" aria-hidden="true">&ldquo;</span>
+          在代码、镜头与运营场域间不断切换的青年实践者，以落地项目验证想法，用多元经历构建能力边界。
+        </p>
+        <p>
+          卢军霖，21 岁，现居广东深圳，广东工商职业技术大学大数据工程技术专业大三在读，GPA 3.7/4.0，排名年级前 10%。技术方面，他以项目负责人身份主导搭建 AI 大模型中转站，完成从容器化部署、多模型协议转换到充值计费的商业化闭环，并独立完成 PDF 转换工具微信小程序的全链路开发与上线；运营方面，他曾执掌校内剧本杀门店，实现稳定月度营收；创作方面，他以兼职摄影师与剪辑师身份服务多家本地商家，单条视频最高播放量破万。技术、运营与创作的三重实践，让他兼具工程落地能力与对商业逻辑的具象感知。
+        </p>
+        <p>
+          他秉持 "务实落地、快速迭代" 的理念：快速拆解路径、借助工具推进落地、通过真实反馈持续优化。面向未来，他希望深耕 AI Agent 开发与内容运营的交叉领域，将大数据专业能力、AI 工具经验与内容创作感知深度结合，持续探索技术赋能创作与商业的更多可能。
+        </p>
+      </div>
+    </div>
+    <div class="about-stats reveal-stagger">
+      <div class="about-stat-item">
+        <div class="about-stat-number"><span class="count-up" data-target="21">21</span></div>
+        <div class="about-stat-label">Years of age</div>
+      </div>
+      <div class="about-stat-item">
+        <div class="about-stat-number">3.7<span class="about-stat-suffix">/4.0</span></div>
+        <div class="about-stat-label">GPA · 年级前 10%</div>
+      </div>
+      <div class="about-stat-item">
+        <div class="about-stat-number"><span class="count-up" data-target="10">10</span>k<span class="about-stat-suffix">+</span></div>
+        <div class="about-stat-label">最高单条播放量</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="film-rule reveal" aria-hidden="true">
+
+  <!-- ============================================================
+       SKILLS
+       ============================================================ -->
+  <section class="skills reveal" id="skills">
+    <div class="skills-header">
+      <p class="section-label">Chapter 02 / 技能</p>
+      <h2><span class="italic-first">S</span>kills</h2>
+    </div>
+    <div class="skills-toc reveal-stagger">
+      <div class="toc-item"><div class="toc-number">01</div><div class="toc-content"><h3>大模型服务架构部署</h3><p>Docker 容器化部署 + 多模型协议转换，已对接 10+ 主流大模型渠道并完成商业化计费闭环。</p></div></div>
+      <div class="toc-item"><div class="toc-number">02</div><div class="toc-content"><h3>微信小程序全链路开发</h3><p>原生框架 + 云开发全栈，独立完成从需求拆解到备案上线的完整交付。</p></div></div>
+      <div class="toc-item"><div class="toc-number">03</div><div class="toc-content"><h3>数据处理与商业分析</h3><p>Python 数据清洗与统计分析，CDA 一级认证，擅于从业务数据中挖掘增长机会。</p></div></div>
+      <div class="toc-item"><div class="toc-number">04</div><div class="toc-content"><h3>商业视频摄制与后期</h3><p>剪映 / PR / AE 全流程商拍，曾产出单条播放量破万的爆款内容。</p></div></div>
+      <div class="toc-item"><div class="toc-number">05</div><div class="toc-content"><h3>线下门店全盘运营</h3><p>营收管理 + 场次调度 + 用户服务全环节统筹，实现稳定月度营收。</p></div></div>
+      <div class="toc-item"><div class="toc-number">06</div><div class="toc-content"><h3>AI 生产力工具落地</h3><p>AI 融入需求拆解→开发→排查全流程，快速规划、高效迭代。</p></div></div>
+    </div>
+  </section>
+
+  <hr class="film-rule reveal" aria-hidden="true">
+
+  <!-- ============================================================
+       PROJECTS
+       ============================================================ -->
+  <section class="projects reveal" id="projects">
+    <div class="projects-header">
+      <p class="section-label">Chapter 03 / 作品</p>
+      <h2><span class="italic-first">P</span>rojects</h2>
+    </div>
+    <div class="project-spread reveal">
+      <div class="tilt-card"><div class="tilt-card-inner"><div class="project-image-placeholder"><div class="card-spotlight"></div><img src="assets/img/API中转平台1.jpg" alt="AI大模型中转站" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"></div></div></div>
+      <div class="project-info">
+        <p class="project-number">Project 01 · 2026.04 — 至今</p>
+        <h3><span class="italic-first">AI</span> 大模型中转站</h3>
+        <p>基于 NewAPI 开源框架搭建，Docker 容器化部署于阿里云 CentOS，Nginx 反向代理 + SSL 实现可视化运维。对接 OpenAI、Claude、Deepseek 等 10+ 主流大模型，统一封装为 OpenAPI 标准格式，单密钥调用全平台。完成支付网关对接，打通充值→订单→额度扣减→财务对账全链路，实现按 Token 精细化计费。</p>
+        <div class="project-tags"><span>Docker</span><span>Nginx</span><span>API Gateway</span><span>计费系统</span></div>
+      </div>
+    </div>
+    <div class="project-spread reverse reveal">
+      <div class="tilt-card"><div class="tilt-card-inner"><div class="project-image-placeholder"><div class="card-spotlight"></div><img src="assets/img/小程序.jpg" alt="PDF转换微信小程序" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"></div></div></div>
+      <div class="project-info">
+        <p class="project-number">Project 02 · 2026.05 — 至今</p>
+        <h3><span class="italic-first">PDF</span> 转换工具小程序</h3>
+        <p>以 Claude Code 驱动全流程开发，微信原生框架 + 云开发后端。实现 PDF / Word / 图片双向互转，配套拆分、合并等高频工具，支持批量处理与实时进度反馈。独立完成资质备案与平台合规审核，已正式上线运营。</p>
+        <div class="project-tags"><span>微信小程序</span><span>云开发</span><span>Claude Code</span><span>全链路</span></div>
+      </div>
+    </div>
+    <div class="project-spread reveal">
+      <div class="tilt-card"><div class="tilt-card-inner"><div class="project-image-placeholder"><div class="card-spotlight"></div><img src="assets/img/无忧剧本社.jpg" alt="无忧剧本杀门店" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"></div></div></div>
+      <div class="project-info">
+        <p class="project-number">Project 03 · 2024.06 — 2025.06</p>
+        <h3><span class="italic-first">校</span>内无忧剧本杀</h3>
+        <p>全盘负责门店运营，月营业额 4000-5000 元，月均 15 场次，客单价 50 元。独立承接硬核推理、情感沉浸、欢乐机制等多品类剧本主持，通过收集玩家反馈持续迭代主持方案，实现稳定月度营收。</p>
+        <div class="project-tags"><span>门店运营</span><span>DM 主持</span><span>营收管理</span><span>用户运营</span></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="film-rule reveal" aria-hidden="true">
+
+  <!-- ============================================================
+       CONTACT
+       ============================================================ -->
+  <footer class="contact reveal" id="contact">
+    <div class="contact-inner">
+      <div><p class="section-label">Chapter 04 / 联系</p><h2><span class="italic-first">C</span>ontact</h2></div>
+      <div class="contact-details">
+        <img class="contact-qr" src="assets/img/微信二维码.jpg" alt="微信二维码" loading="lazy">
+        <div class="contact-lines">
+          <div class="contact-item"><p class="contact-label">Phone</p><a href="tel:+8618316208449">+86 183-1620-8449</a></div>
+          <div class="contact-item"><p class="contact-label">Email</p><a href="mailto:lucifer.box147@gmail.com">lucifer.box147@gmail.com</a></div>
+          <p class="contact-label" style="margin-top:.6rem">WeChat</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>&copy; 2026 卢军霖</span><span>Designed with light &amp; shadow</span></div>
+  </footer>
+</main>
+
+<!-- Project Detail Modal -->
+<div class="project-modal-overlay" id="projectModal" aria-hidden="true">
+  <div class="project-modal" role="dialog" aria-modal="true" aria-label="项目详情">
+    <button class="project-modal-close" id="projectModalClose" aria-label="关闭">&times;</button>
+    <div class="project-modal-body">
+      <div class="project-modal-gallery" id="projectModalGallery"></div>
+      <div class="project-modal-info" id="projectModalInfo"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   INTERACTION ENGINE v3
+   All vanilla JS — zero dependencies.
+   ============================================================ */
+
+// ── Floating Particles ─────────────────────────────────
+function createParticles(){
+  const container = document.getElementById('particles');
+  if(!container) return;
+  const count = 25;
+  for(let i=0;i<count;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 3 + 1;
+    p.style.width = size + 'px'; p.style.height = size + 'px';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+    p.style.animationDelay = (Math.random() * 15) + 's';
+    container.appendChild(p);
+  }
+}
+
+// ── Scroll Progress ────────────────────────────────────
+function updateScrollProgress(){
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = docHeight > 0 ? (scrollTop/docHeight)*100 : 0;
+  document.getElementById('scrollProgress').style.width = progress + '%';
+}
+
+
+// ── Film Strip "Projector Reel" Scroll ─────────────────
+function updateFilmParallax(){
+  const scrollY = window.scrollY;
+  const left = document.getElementById('filmLeft');
+  const right = document.getElementById('filmRight');
+  const yPos = scrollY * 0.6;
+  if(left) left.style.backgroundPosition = `8px ${yPos}px, 30px ${-yPos}px, 0 0`;
+  if(right) right.style.backgroundPosition = `8px ${-yPos}px, 30px ${yPos}px, 0 0`;
+}
+
+// ── Cursor Spotlight ───────────────────────────────────
+function initSpotlight(){
+  const spotlight = document.getElementById('spotlight');
+  const hero = document.getElementById('hero');
+  if(!spotlight||!hero) return;
+  document.addEventListener('mousemove',function(e){
+    const r = hero.getBoundingClientRect();
+    const inHero = e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+    spotlight.classList.toggle('active',inHero);
+    if(inHero){spotlight.style.left=e.clientX+'px';spotlight.style.top=e.clientY+'px'}
+  });
+}
+
+// ── 3D Card Tilt ───────────────────────────────────────
+function initTiltCards(){
+  document.querySelectorAll('.tilt-card').forEach(card=>{
+    card.addEventListener('mousemove',function(e){
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const cx = rect.width/2, cy = rect.height/2;
+      const rx = ((y-cy)/cy)*-8, ry = ((x-cx)/cx)*8;
+      const inner = card.querySelector('.tilt-card-inner');
+      if(inner) inner.style.transform = `perspective(1200px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+    card.addEventListener('mouseleave',function(){
+      const inner = card.querySelector('.tilt-card-inner');
+      if(inner){
+        inner.style.transition = 'transform .6s cubic-bezier(.22,.61,.36,1)';
+        inner.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg)';
+        setTimeout(()=>{inner.style.transition='transform .1s ease-out'},600);
+      }
+    });
+  });
+}
+
+// ── Card Spotlight (follows mouse within card) ─────────
+function initCardSpotlights(){
+  document.querySelectorAll('.tilt-card').forEach(card=>{
+    const spotlight = card.querySelector('.card-spotlight');
+    if(!spotlight) return;
+    card.addEventListener('mousemove',function(e){
+      const rect = card.getBoundingClientRect();
+      const x = ((e.clientX-rect.left)/rect.width)*100;
+      const y = ((e.clientY-rect.top)/rect.height)*100;
+      spotlight.style.background = `radial-gradient(circle at ${x}% ${y}%, oklch(85% 0.06 80 / 0.12) 0%, transparent 60%)`;
+    });
+  });
+}
+
+// ── Scroll Reveal ──────────────────────────────────────
+function initScrollReveal(){
+  const observer = new IntersectionObserver(function(entries){
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        const counters = entry.target.querySelectorAll('.count-up');
+        counters.forEach(c=>animateCounter(c));
+      }
+    });
+  },{threshold:.15,rootMargin:'0px 0px -60px 0px'});
+  document.querySelectorAll('.reveal,.reveal-stagger').forEach(el=>observer.observe(el));
+}
+
+// ── Counter Animation ──────────────────────────────────
+function animateCounter(el){
+  if(el.dataset.animating) return;
+  const target = parseInt(el.dataset.target);
+  if(isNaN(target)||target===0){el.textContent=el.dataset.target;return}
+  el.dataset.animating='true';
+  const duration=1500,start=performance.now();
+  function tick(now){
+    const elapsed=now-start,progress=Math.min(elapsed/duration,1);
+    const eased=1-Math.pow(1-progress,3);
+    el.textContent=Math.round(target*eased);
+    if(progress<1)requestAnimationFrame(tick);else el.textContent=target;
+  }
+  requestAnimationFrame(tick);
+}
+
+// ── Typewriter ─────────────────────────────────────────
+function initTypewriter(){
+  const target = document.getElementById('typewriterTarget');
+  if(!target) return;
+  const text = '> AI Agent × 内容运营 · 正在构建中...';
+  let index = 0;
+  const cursor = document.createElement('span');
+  cursor.className='typewriter-cursor';cursor.setAttribute('aria-hidden','true');
+  function typeChar(){
+    if(index<text.length){
+      target.appendChild(document.createTextNode(text[index]));
+      index++;
+      setTimeout(typeChar,Math.random()*50+30);
+    }else{target.appendChild(cursor)}
+  }
+  setTimeout(typeChar,1200);
+}
+
+// ── Duplicate marquee content for seamless loop ────────
+function initMarquee(){
+  const track = document.getElementById('marqueeTrack');
+  if(!track) return;
+  const clone = track.innerHTML;
+  track.innerHTML = clone + clone;
+}
+
+// ── Global scroll (throttled) ──────────────────────────
+let ticking=false;
+function onScroll(){
+  if(!ticking){
+    requestAnimationFrame(function(){
+      updateScrollProgress();updateFilmParallax();ticking=false;
+    });
+    ticking=true;
+  }
+}
+
+// ── Project Modal ──────────────────────────────────────
+const projectData = [
+  {
+    title:'AI 大模型中转站',
+    time:'2026.04 — 至今',
+    images:['assets/img/API中转平台1.jpg','assets/img/API中转平台2.jpg'],
+    desc:'基于 NewAPI 开源框架搭建核心中转服务，采用 Docker + Docker Compose 实现全服务容器化部署，在阿里云 CentOS 环境下搭配 Nginx 反向代理、SSL 证书配置与宝塔面板，完成服务可视化运维体系。对接 OpenAI、Claude、通义千问、Deepseek、Kimi 等 10+ 主流大模型渠道，完成接口路由与负载均衡配置，将异构 API 统一封装为标准 OpenAPI 格式，实现用户单密钥调用全平台模型。对接个人支付网关，打通用户充值、订单生成、额度实时扣减、财务对账全链路，设计多档位充值套餐与阶梯计费规则，实现按 Token 精细化计费，完成完整商业化闭环。',
+    tags:['Docker','Nginx','API Gateway','计费系统','CentOS']
+  },
+  {
+    title:'PDF 转换工具小程序',
+    time:'2026.05 — 至今',
+    images:['assets/img/小程序.jpg'],
+    desc:'以 Claude Code 为效率工具完成需求拆解、代码编写与问题排查全流程。前端基于微信小程序原生框架搭建交互界面，后端依托微信云开发部署云函数与对象存储，打通文件上传、格式转换、结果下载的完整业务链路。实现 PDF 与 Word、图片等格式的双向互转，配套 PDF 拆分、合并等高频处理工具，同步开发批量处理、转换进度实时反馈、历史文件留存等辅助功能。独立完成微信小程序资质备案、代码提交与平台合规审核，已正式上线运营。',
+    tags:['微信小程序','云开发','Claude Code','全链路']
+  },
+  {
+    title:'校内无忧剧本杀',
+    time:'2024.06 — 2025.06',
+    images:['assets/img/无忧剧本社.jpg'],
+    desc:'全盘负责校内剧本杀门店运营，统筹营收管理、场次调度、用户服务与体验迭代全环节。实现月营业额 4000-5000 元，月均场次 15 场左右，客单价 50 元。独立承接硬核推理、情感沉浸、欢乐机制等多品类剧本的主持工作，场次结束后收集玩家反馈持续迭代主持方案。具备出色的沟通协调能力与用户运营能力，擅长通过数据驱动服务优化。',
+    tags:['门店运营','DM 主持','营收管理','用户运营']
+  }
+];
+
+let projectModalCurrent = {index:0,img:0};
+
+function openProjectModal(index){
+  const overlay = document.getElementById('projectModal');
+  const gallery = document.getElementById('projectModalGallery');
+  const info = document.getElementById('projectModalInfo');
+  const data = projectData[index];
+  projectModalCurrent = {index:index,img:0};
+
+  gallery.innerHTML = data.images.length
+    ? data.images.map(function(src,i){
+        return '<img src="'+src+'" alt="'+data.title+'" class="'+(i===0?'active':'')+'">';
+      }).join('')
+      + '<button class="project-modal-gallery-arrow prev" id="gmPrev" aria-label="上一张">&#10094;</button>'
+      + '<button class="project-modal-gallery-arrow next" id="gmNext" aria-label="下一张">&#10095;</button>'
+      + (data.images.length>1 ? '<div class="project-modal-gallery-nav">'+data.images.map(function(_,i){
+          return '<button class="project-modal-gallery-dot'+(i===0?' active':'')+'" data-i="'+i+'" aria-label="图'+(i+1)+'"></button>';
+        }).join('')+'</div>' : '')
+    : '<div style="display:flex;align-items:center;justify-content:center;min-height:100%;background:var(--bg-deep);color:oklch(85% 0.06 80/.15);font-family:\'Playfair Display\',serif;font-size:clamp(2rem,3vw,3rem);font-style:italic">'+data.title+'</div>';
+
+  info.innerHTML = '<p class="project-modal-number">Project 0'+(index+1)+' · '+data.time+'</p>'
+    +'<h3>'+data.title+'</h3>'
+    +'<p>'+data.desc+'</p>'
+    +(data.tags.length ? '<div class="project-modal-tags">'+data.tags.map(function(t){return '<span>'+t+'</span>';}).join('')+'</div>' : '');
+
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden','false');
+  document.body.style.overflow = 'hidden';
+
+  if(data.images.length>1) bindProjectGalleryNav();
+}
+
+function closeProjectModal(){
+  const overlay = document.getElementById('projectModal');
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden','true');
+  document.body.style.overflow = '';
+}
+
+function bindProjectGalleryNav(){
+  var dots = document.querySelectorAll('.project-modal-gallery-dot');
+  var imgs = document.querySelectorAll('#projectModalGallery img');
+  function go(i){
+    projectModalCurrent.img = i;
+    dots.forEach(function(d,di){d.classList.toggle('active',di===i);});
+    imgs.forEach(function(m,mi){m.classList.toggle('active',mi===i);});
+  }
+  dots.forEach(function(d){d.addEventListener('click',function(){go(parseInt(this.dataset.i));});});
+  document.getElementById('gmPrev').addEventListener('click',function(){
+    var n = projectModalCurrent.img-1;if(n<0)n=imgs.length-1;go(n);
+  });
+  document.getElementById('gmNext').addEventListener('click',function(){
+    var n = projectModalCurrent.img+1;if(n>=imgs.length)n=0;go(n);
+  });
+}
+
+document.getElementById('projectModal').addEventListener('click',function(e){
+  if(e.target===this) closeProjectModal();
+});
+document.getElementById('projectModalClose').addEventListener('click',closeProjectModal);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape' && document.getElementById('projectModal').classList.contains('open')) closeProjectModal();
+});
+
+function initProjectCards(){
+  document.querySelectorAll('.project-spread').forEach(function(spread,i){
+    spread.style.cursor = 'pointer';
+    spread.addEventListener('click',function(e){
+      if(e.target.closest('.project-modal-overlay')) return;
+      openProjectModal(i);
+    });
+  });
+}
+
+// ── Init ───────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',function(){
+  createParticles();
+  initSpotlight();
+  initTiltCards();
+  initCardSpotlights();
+  initScrollReveal();
+  initTypewriter();
+  initMarquee();
+  initProjectCards();
+  updateScrollProgress();
+  updateFilmParallax();
+});
+window.addEventListener('scroll',onScroll,{passive:true});
+window.addEventListener('resize',updateScrollProgress);
+</script>
+</body>
+</html>

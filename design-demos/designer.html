@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<!--
+  ═══════════════════════════════════════════════════════════════
+  DESIGN REASONING — 第三版设计变体
+  ═══════════════════════════════════════════════════════════════
+
+  设计哲学：Pentagram (Michael Bierut 编辑设计) × 原研哉「空寂」
+
+  核心原则：
+  1. 内容本身就是图像 — 排版不是为了美化文字，而是让文字自己说话
+  2. 「空寂」— 黑暗不是没有光，是光的容器。留黑 = 奢侈
+  3. 三层暗色渐变系统创造光影深度，单 accent 色贯穿
+  4. 排版即建筑 — 网格精准对齐、垂直节奏严格、字号跳跃有逻辑
+  5. 数字即装饰 — 年龄"21"、电话号码等做成设计元素
+
+  配色（三层暗色系统）：
+  · 第一层 #0C0C0C — 最深背景
+  · 第二层 #141414 — 抬高表面（微妙提亮）
+  · 第三层 #1A1A1A — 卡片/标签容器
+  · 边框    #2E2E2E — 低调分界
+  · Accent  #C77D5A — 暖铜色，唯一强调色
+
+  字体（高反差）：
+  · Display: Cormorant Garamond Bold 700（超大粗衬线）
+  · Body:    Inter Light 300（细字重无衬线）
+  · Code:    JetBrains Mono 400（等宽标签）
+  · 中文回退: Noto Serif SC / STSong (display), PingFang SC / Microsoft YaHei (body)
+
+  反 AI slop：
+  · 无紫色渐变 · 无 emoji · 无圆角+左border accent
+  · 无 GitHub-dark · 无 Inter 作 display
+  · 三层暗色光影 · 单 accent 色 · text-wrap: pretty
+  ═══════════════════════════════════════════════════════════════
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>卢军霖 — 设计师</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@300;400&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+/* =============================================================
+   RESET & BASE
+   ============================================================= */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+body{background:radial-gradient(ellipse at 50% 30%,#111 0%,#0C0C0C 70%);color:#E5E0DB;font-family:var(--sans);font-weight:300;line-height:1.7;text-wrap:pretty;overflow-x:hidden}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+::selection{background:rgba(199,125,90,.35);color:#E5E0DB}
+
+/* =============================================================
+   CUSTOM PROPERTIES
+   ============================================================= */
+:root{
+  /* 三层暗色系统 */
+  --bg-deep:#0C0C0C;
+  --bg-surface:#141414;
+  --bg-card:#1A1A1A;
+  --border:#2E2E2E;
+  /* 单 accent 色：暖铜 */
+  --accent:#C77D5A;
+  /* 文字色 */
+  --text:#E5E0DB;
+  --text-dim:#8A8580;
+  --text-faint:#5C5752;
+  /* 字体栈 */
+  --serif:'Cormorant Garamond','Noto Serif SC','Source Han Serif SC',STSong,'Songti SC',serif;
+  --sans:'Inter','PingFang SC','Microsoft YaHei','Hiragino Sans GB',system-ui,sans-serif;
+  --mono:'JetBrains Mono','SF Mono','Fira Code','Cascadia Code',monospace;
+  /* 间距（8px 基线） */
+  --s-8:8px;--s-16:16px;--s-24:24px;--s-32:32px;--s-48:48px;--s-64:64px;--s-80:80px;--s-120:120px;--s-160:160px;
+}
+
+/* =============================================================
+   TYPOGRAPHY
+   ============================================================= */
+h1,h2,h3{font-weight:400}
+a{color:var(--accent);text-decoration:none;transition:color .3s}
+a:hover{color:var(--text)}
+
+/* 章节标签 */
+.section-label{
+  display:flex;align-items:center;gap:var(--s-16);
+  font-family:var(--sans);font-size:11px;font-weight:400;
+  letter-spacing:.28em;text-transform:uppercase;
+  color:var(--text-faint);
+  margin-bottom:var(--s-64);
+}
+.section-label::before{
+  content:attr(data-num);
+  font-family:var(--serif);font-weight:700;font-size:15px;
+  color:var(--accent);letter-spacing:0;
+}
+.section-label::after{
+  content:'';flex:1;height:1px;background:var(--border);
+}
+
+/* 细铜色横线 */
+.rule-accent{width:60px;height:1px;background:var(--accent);border:0;margin:0}
+
+/* 占位符样式 */
+.placeholder{
+  color:var(--text-faint);font-style:italic;
+  font-family:var(--mono);font-size:12px;
+  letter-spacing:.02em;
+}
+
+/* =============================================================
+   LAYOUT: PAGE WRAPPER
+   ============================================================= */
+.page{
+  max-width:1440px;margin:0 auto;
+  /* 微妙页面边框 — 印刷品感 */
+  border-left:1px solid rgba(255,255,255,.03);
+  border-right:1px solid rgba(255,255,255,.03);
+  min-height:100vh;
+}
+
+.container{
+  max-width:1120px;margin:0 auto;
+  padding-left:var(--s-80);padding-right:var(--s-80);
+}
+
+/* =============================================================
+   SECTION 01 — HERO（杂志封面）
+   ============================================================= */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;
+  position:relative;padding:var(--s-80);
+  text-align:center;
+}
+
+/* 封面日期标 — 左上角微小印记 */
+.hero-date{
+  position:absolute;top:var(--s-48);left:var(--s-48);
+  font-family:var(--serif);font-size:13px;font-weight:700;
+  color:var(--text-faint);letter-spacing:.2em;
+}
+
+/* 封面版次标 — 右上角微小印记 */
+.hero-edition{
+  position:absolute;top:var(--s-48);right:var(--s-48);
+  font-family:var(--sans);font-size:10px;font-weight:400;
+  color:var(--text-faint);letter-spacing:.25em;text-transform:uppercase;
+}
+
+.hero-content{max-width:900px}
+
+/* 名字 — 杂志封面级 display */
+.hero-name{
+  font-family:var(--serif);font-size:clamp(80px,10.5vw,150px);
+  font-weight:700;line-height:.95;letter-spacing:.04em;
+  color:var(--text);
+  margin-bottom:var(--s-32);
+}
+
+/* 细铜线 — 名字下方 */
+.hero .rule-accent{margin:0 auto var(--s-32) auto}
+
+/* 定义句 */
+.hero-definition{
+  font-family:var(--sans);font-weight:300;font-size:16px;
+  letter-spacing:.32em;color:var(--text-dim);
+  margin-bottom:var(--s-48);
+}
+
+/* 下滚暗示 */
+.scroll-hint{
+  position:absolute;bottom:var(--s-48);left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:var(--s-8);
+  opacity:.35;transition:opacity .4s;
+}
+.scroll-hint:hover{opacity:.7}
+.scroll-hint-line{
+  width:1px;height:32px;background:var(--text-dim);
+  animation:scrollPulse 2.4s ease-in-out infinite;
+}
+.scroll-hint-text{
+  font-family:var(--mono);font-size:10px;color:var(--text-faint);
+  letter-spacing:.15em;
+}
+@keyframes scrollPulse{
+  0%,100%{opacity:.3;transform:scaleY(1)}
+  50%{opacity:1;transform:scaleY(1.4)}
+}
+
+/* =============================================================
+   SECTION 02 — 关于我
+   ============================================================= */
+.about{
+  padding:var(--s-120) 0;
+}
+.about-grid{
+  display:grid;
+  grid-template-columns:1fr 2fr;
+  gap:var(--s-80);
+  align-items:start;
+}
+
+/* 左栏 — 「21」作为设计图形元素 */
+.about-number-block{
+  position:relative;
+}
+.about-number{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(140px,14vw,220px);
+  line-height:.75;color:var(--accent);
+  /* 微妙裁切感 — 数字略微出血 */
+  margin-left:-.05em;
+  opacity:.9;
+  transition:opacity .4s;
+}
+.about-number:hover{opacity:1}
+
+/* 右栏 — 文字区 */
+.about-text-block{}
+.about-name{
+  font-family:var(--serif);font-weight:700;font-size:28px;
+  color:var(--text);margin-bottom:var(--s-8);
+}
+.about-subtitle{
+  font-family:var(--sans);font-weight:400;font-size:13px;
+  color:var(--accent);letter-spacing:.15em;
+  margin-bottom:var(--s-32);
+}
+.about-body{
+  font-family:var(--sans);font-weight:300;font-size:16px;
+  line-height:1.85;color:var(--text-dim);
+}
+.about-body p{margin-bottom:var(--s-24)}
+.about-body p:last-child{margin-bottom:0}
+
+/* =============================================================
+   SECTION 03 — 技能专长（印刷品目录风格）
+   ============================================================= */
+.skills{
+  padding:var(--s-120) 0;
+  background:linear-gradient(180deg,var(--bg-deep) 0%,var(--bg-surface) 50%,var(--bg-deep) 100%);
+}
+
+.skills-catalog{
+  display:flex;flex-wrap:wrap;gap:var(--s-12);
+  align-items:center;
+}
+
+.skill-tag{
+  font-family:var(--mono);font-size:13px;font-weight:400;
+  color:var(--text-dim);
+  background:var(--bg-card);
+  padding:var(--s-12) var(--s-24);
+  border:1px solid transparent;
+  transition:border-color .3s,color .3s;
+}
+.skill-tag:hover{
+  border-color:var(--border);
+  color:var(--text);
+}
+
+/* 目录分隔符 */
+.skill-sep{
+  color:var(--text-faint);
+  font-family:var(--serif);
+  font-size:18px;
+  user-select:none;
+}
+
+.skills-placeholder-row{
+  width:100%;margin-top:var(--s-24);
+}
+
+/* =============================================================
+   SECTION 04 — 项目作品（艺术展海报墙）
+   ============================================================= */
+.projects{
+  padding:var(--s-120) 0;
+}
+
+.projects-wall{
+  display:flex;flex-direction:column;gap:var(--s-64);
+}
+
+.project-entry{
+  position:relative;
+}
+.project-entry:not(:last-child)::after{
+  content:'';
+  display:block;width:100%;height:1px;
+  background:var(--border);
+  margin-top:var(--s-64);
+}
+
+.project-number{
+  font-family:var(--mono);font-size:11px;font-weight:400;
+  color:var(--text-faint);letter-spacing:.15em;
+  margin-bottom:var(--s-12);
+}
+
+.project-title{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(32px,4vw,48px);
+  color:var(--text);line-height:1.15;
+  margin-bottom:var(--s-8);
+  transition:color .3s;
+}
+.project-entry:hover .project-title{color:var(--accent)}
+
+.project-meta{
+  display:flex;gap:var(--s-24);align-items:center;
+  flex-wrap:wrap;
+}
+.project-type{
+  font-family:var(--mono);font-size:11px;
+  color:var(--accent);letter-spacing:.1em;
+}
+.project-date{
+  font-family:var(--sans);font-size:12px;font-weight:300;
+  color:var(--text-faint);letter-spacing:.08em;
+}
+.project-desc{
+  font-family:var(--sans);font-weight:300;font-size:14px;
+  color:var(--text-dim);line-height:1.7;
+  margin-top:var(--s-16);max-width:560px;
+}
+
+/* =============================================================
+   SECTION 05 — 联系方式（底部极简一行）
+   ============================================================= */
+.contact{
+  padding:var(--s-80) 0 var(--s-120) 0;
+  text-align:center;
+}
+.contact-rule{
+  width:100%;height:1px;background:var(--border);
+  margin-bottom:var(--s-48);
+}
+.contact-line{
+  font-family:var(--sans);font-weight:300;font-size:14px;
+  color:var(--text-dim);letter-spacing:.06em;
+  display:flex;justify-content:center;align-items:center;
+  flex-wrap:wrap;gap:var(--s-24);
+}
+.contact-sep{
+  color:var(--text-faint);font-size:8px;
+}
+.contact-phone{
+  font-family:var(--serif);font-weight:700;font-size:16px;
+  color:var(--text);letter-spacing:.08em;
+  transition:color .3s;
+}
+.contact-phone:hover{color:var(--accent)}
+.contact-email{
+  font-family:var(--mono);font-size:12px;
+  color:var(--text-dim);letter-spacing:.04em;
+  transition:color .3s;
+}
+.contact-email:hover{color:var(--accent)}
+
+/* =============================================================
+   RESPONSIVE — 平板以下
+   ============================================================= */
+@media(max-width:1024px){
+  .container{padding-left:var(--s-32);padding-right:var(--s-32)}
+  .about-grid{grid-template-columns:1fr;gap:var(--s-48)}
+  .about-number{font-size:120px}
+  .hero{padding:var(--s-48)}
+  .hero-date,.hero-edition{position:static;margin-bottom:var(--s-16)}
+  .hero{justify-content:flex-start;padding-top:var(--s-80)}
+  .contact-line{flex-direction:column;gap:var(--s-8)}
+}
+
+@media(max-width:640px){
+  .hero-name{font-size:clamp(48px,14vw,80px)}
+  .about-number{font-size:80px}
+  .project-title{font-size:28px}
+  .skills-catalog{gap:var(--s-8)}
+  .skill-tag{padding:var(--s-8) var(--s-16);font-size:11px}
+  .container{padding-left:var(--s-16);padding-right:var(--s-16)}
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- SECTION 01 — HERO（杂志封面）                        -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <header class="hero">
+    <span class="hero-date">MMXXVI</span>
+    <span class="hero-edition">第 3 版</span>
+
+    <div class="hero-content">
+      <h1 class="hero-name">卢军霖</h1>
+      <hr class="rule-accent" aria-hidden="true">
+      <p class="hero-definition">以设计思考世界</p>
+    </div>
+
+    <div class="scroll-hint" aria-hidden="true">
+      <div class="scroll-hint-line"></div>
+      <span class="scroll-hint-text">SCROLL</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SECTION 02 — 关于我                                -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="about" id="about">
+      <div class="container">
+        <div class="section-label" data-num="01">关于</div>
+
+        <div class="about-grid">
+          <!-- 左栏：数字「21」作为设计图形 -->
+          <div class="about-number-block">
+            <div class="about-number">21</div>
+          </div>
+
+          <!-- 右栏：文字区 -->
+          <div class="about-text-block">
+            <h2 class="about-name">卢军霖</h2>
+            <p class="about-subtitle">设计师 · 2005 年生于中国</p>
+            <div class="about-body">
+              <p><span class="placeholder">[占位符：个人介绍待补充 — 建议 2-3 句，涵盖设计背景、关注领域与创作理念]</span></p>
+              <p><span class="placeholder">[占位符：教育背景待补充 — 学校、专业、关键经历]</span></p>
+              <p><span class="placeholder">[占位符：设计哲学待补充 — 一句话信条或创作方法]</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SECTION 03 — 技能专长                              -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="skills" id="skills">
+      <div class="container">
+        <div class="section-label" data-num="02">技能专长</div>
+
+        <div class="skills-catalog">
+          <span class="skill-tag">平面设计</span>
+          <span class="skill-sep">/</span>
+          <span class="skill-tag">品牌识别</span>
+          <span class="skill-sep">/</span>
+          <span class="skill-tag">排版设计</span>
+          <span class="skill-sep">/</span>
+          <span class="skill-tag">用户界面</span>
+          <span class="skill-sep">/</span>
+          <span class="skill-tag">摄影</span>
+          <span class="skill-sep">/</span>
+          <span class="skill-tag">创意指导</span>
+          <span class="skill-sep">/</span>
+          <span class="skill-tag">数字出版</span>
+          <span class="skill-sep">/</span>
+          <span class="skill-tag">动态图形</span>
+        </div>
+
+        <div class="skills-placeholder-row">
+          <span class="placeholder">[占位符：更多技能标签待补充 — 工具、软件、编程语言等]</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SECTION 04 — 项目作品                              -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="projects" id="projects">
+      <div class="container">
+        <div class="section-label" data-num="03">项目作品</div>
+
+        <div class="projects-wall">
+
+          <!-- 项目一 -->
+          <article class="project-entry">
+            <div class="project-number">PROJECT / 01</div>
+            <h3 class="project-title">品牌重塑</h3>
+            <div class="project-meta">
+              <span class="project-type">品牌设计</span>
+              <span class="project-date">2025</span>
+            </div>
+            <p class="project-desc">
+              <span class="placeholder">[占位符：项目描述待补充 — 客户、挑战、解决方案、成果]</span>
+            </p>
+          </article>
+
+          <!-- 项目二 -->
+          <article class="project-entry">
+            <div class="project-number">PROJECT / 02</div>
+            <h3 class="project-title">数字出版</h3>
+            <div class="project-meta">
+              <span class="project-type">编辑设计</span>
+              <span class="project-date">2025</span>
+            </div>
+            <p class="project-desc">
+              <span class="placeholder">[占位符：项目描述待补充]</span>
+            </p>
+          </article>
+
+          <!-- 项目三 -->
+          <article class="project-entry">
+            <div class="project-number">PROJECT / 03</div>
+            <h3 class="project-title">展览视觉</h3>
+            <div class="project-meta">
+              <span class="project-type">空间设计</span>
+              <span class="project-date">2026</span>
+            </div>
+            <p class="project-desc">
+              <span class="placeholder">[占位符：项目描述待补充]</span>
+            </p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- SECTION 05 — 联系方式                               -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <footer class="contact" id="contact">
+    <div class="container">
+      <hr class="contact-rule" aria-hidden="true">
+      <div class="contact-line">
+        <span>&copy; 2026 卢军霖</span>
+        <span class="contact-sep" aria-hidden="true">&#183;</span>
+        <a href="tel:+8618316208449" class="contact-phone">18316208449</a>
+        <span class="contact-sep" aria-hidden="true">&#183;</span>
+        <a href="mailto:lucifer.box147@gmail.com" class="contact-email">lucifer.box147@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+</div><!-- /.page -->
+
+</body>
+</html>
